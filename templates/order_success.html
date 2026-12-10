@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load page_extras %}
+
+{% block title %}سفارش ثبت شد | گلخانه اصفهان{% endblock %}
+
+{% block content %}
+<div class="success-page">
+  <div class="success-icon">✔</div>
+  <h1>سفارش شما ثبت شد</h1>
+  <p class="success-sub">کد سفارش شما <b>#{{ order.pk }}</b> است؛ به‌زودی برای هماهنگی ارسال تماس می‌گیریم.</p>
+
+  <div class="success-card">
+    <div class="sum-line"><span>نام گیرنده</span><b>{{ order.full_name }}</b></div>
+    <div class="sum-line"><span>موبایل</span><b dir="ltr">{{ order.phone }}</b></div>
+    <div class="sum-line"><span>مبلغ کل</span><b>{{ order.total|commify }} تومان</b></div>
+    <div class="sum-line"><span>وضعیت</span><b>در انتظار بررسی پرداخت</b></div>
+    {% if order.transaction_code %}
+    <div class="sum-line"><span>کد پیگیری</span><b dir="ltr">{{ order.transaction_code }}</b></div>
+    {% endif %}
+  </div>
+
+  <div class="success-actions">
+    <a class="btn-cart big" href="{% url 'home' %}">بازگشت به خانه</a>
+    <a class="back-link" href="{% url 'cart_view' %}">سبد خرید</a>
+  </div>
+</div>
+{% endblock %}

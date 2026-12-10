@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static page_extras %}
+
+{% block title %}سبد خرید | گلخانه اصفهان{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+  <div class="section-head"><h2>سبد خرید</h2><span class="section-sub">{{ cart_count }} قلم</span></div>
+
+  <div class="steps" aria-label="مراحل سفارش">
+    <span class="step active"><i>۱</i>سبد خرید</span>
+    <span class="step-line"></span>
+    <span class="step"><i>۲</i>مشخصات ارسال</span>
+    <span class="step-line"></span>
+    <span class="step"><i>۳</i>پرداخت</span>
+  </div>
+
+  {% if lines %}
+  <div class="cart-layout">
+    <div class="cart-items">
+      {% for l in lines %}
+      <div class="cart-row">
+        <img src="{% static l.product.image %}" alt="{{ l.product.name }}">
+        <div class="cart-meta">
+          <a class="cart-name" href="{% url 'product_detail' l.product.slug %}">{{ l.product.name }}</a>
+          <span class="cart-unit">{{ l.product.price|commify }} تومان</span>
+        </div>
+        <form class="qty-form" method="post" action="{% url 'cart_set_qty' l.product.id %}">
+          {% csrf_token %}
+          <input type="number" name="qty" value="{{ l.qty }}" min="0" max="20" onchange="this.form.submit()">
+        </form>
+        <span class="cart-sub">{{ l.subtotal|commify }} تومان</span>
+        <form method="post" action="{% url 'cart_remove' l.product.id %}">
+          {% csrf_token %}
+          <button class="cart-del" title="حذف">✕</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <aside class="cart-summary">
+      <h3>خلاصه سفارش</h3>
+      <div class="sum-line"><span>تعداد اقلام</span><b>{{ cart_count }}</b></div>
+      <div class="sum-line total"><span>مبلغ قابل پرداخت</span><b>{{ total|commify }} تومان</b></div>
+      <a class="btn-cart big block" href="{% url 'checkout' %}">ادامه و ثبت سفارش</a>
+      <a class="back-link" href="{% url 'home' %}#shop">بازگشت به محصولات</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty-cart">
+    <p>سبد خرید شما خالی است.</p>
+    <a class="btn-cart big" href="{% url 'home' %}#shop">مشاهده محصولات</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ article.title }} | گلخانه اصفهان{% endblock %}
+{% block metadesc %}{{ article.meta_description }}{% endblock %}
+{% block head %}
+<meta property="og:title" content="{{ article.title }}">
+<meta property="og:description" content="{{ article.meta_description }}">
+<meta property="og:type" content="article">
+{% endblock %}
+
+{% block content %}
+<nav class="crumbs"><a href="{% url 'home' %}">خانه</a> / <a href="{% url 'home' %}#journal">مقالات</a> / <span>{{ article.title }}</span></nav>
+
+<article class="post">
+  <header class="post-head">
+    <span class="art-date">{{ article.published_at|date:'Y/m/d' }}</span>
+    <h1>{{ article.title }}</h1>
+    <p class="post-meta">{{ article.meta_description }}</p>
+  </header>
+
+  {% if hero_image %}
+  <figure class="post-cover post-cover-hero"><img src="{{ hero_image }}" alt="{{ article.title }}" fetchpriority="high"></figure>
+  {% elif article.image %}
+  <figure class="post-cover"><img src="{% static article.image %}" alt="{{ article.title }}"></figure>
+  {% endif %}
+
+  <div class="post-body">
+    {% for block in body_blocks %}
+      {% if block.h2 %}<h2>{{ block.text }}</h2>{% else %}<p>{{ block.text|linebreaksbr }}</p>{% endif %}
+    {% endfor %}
+  </div>
+</article>
+
+{% if others %}
+<section class="related">
+  <div class="section-head"><h2>مقالات دیگر</h2></div>
+  <div class="articles-grid">
+    {% for a in others %}
+    <a class="article-card" href="{% url 'article_detail' a.slug %}">
+      <div class="art-img">{% if a.image %}<img src="{% static a.image %}" alt="{{ a.title }}" loading="lazy">{% endif %}</div>
+      <div class="art-body">
+        <span class="art-date">{{ a.published_at|date:'Y/m/d' }}</span>
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.meta_description }}</p>
+        <span class="read-more">ادامه مطلب ↗</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

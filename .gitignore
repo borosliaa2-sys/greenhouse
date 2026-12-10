@@ -1,0 +1,29 @@
+# پایتون
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# جنگو
+staticfiles/
+*.log
+.env
+.env.*
+db.sqlite3
+db.sqlite3-journal
+
+# سیستم
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# تست/مرجع
+_t/
+_ref/
+google_drive/
+*.zip
+*.png
+!greenhouse_site/static/**/*.png
+!greenhouse_site/static/**/*.ico

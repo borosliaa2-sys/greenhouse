@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load page_extras %}
+
+{% block title %}تسویه حساب | گلخانه اصفهان{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+  <div class="section-head"><h2>تسویه حساب</h2><span class="section-sub">مشخصات ارسال + پرداخت کارت به کارت</span></div>
+
+  <div class="steps" aria-label="مراحل سفارش">
+    <span class="step done"><i>✓</i>سبد خرید</span>
+    <span class="step-line"></span>
+    <span class="step active"><i>۲</i>مشخصات ارسال</span>
+    <span class="step-line"></span>
+    <span class="step"><i>۳</i>پرداخت</span>
+  </div>
+
+  {% if errors %}
+  <ul class="form-errors">
+    {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <div class="checkout-layout">
+    <!-- فرم مشخصات ارسال -->
+    <form class="checkout-form" method="post">
+      {% csrf_token %}
+      <h3>مشخصات گیرنده</h3>
+      <label>نام و نام خانوادگی *
+        <input type="text" name="full_name" value="{{ form.full_name }}" required placeholder="مثال: علی رضایی">
+      </label>
+      <label>شماره موبایل *
+        <input type="tel" name="phone" value="{{ form.phone }}" required placeholder="09123456789" dir="ltr" style="text-align:right">
+      </label>
+      <label>آدرس کامل ارسال *
+        <textarea name="address" rows="3" required placeholder="استان، شهر، خیابان، پلاک، واحد">{{ form.address }}</textarea>
+      </label>
+      <div class="row2">
+        <label>کد پستی *
+          <input type="text" name="postal_code" value="{{ form.postal_code }}" required placeholder="1234567890" dir="ltr" style="text-align:right" maxlength="10">
+        </label>
+        <label>کد پیگیری انتقال (اختیاری)
+          <input type="text" name="transaction_code" value="{{ form.transaction_code }}" placeholder="مثلاً 123456789012" dir="ltr" style="text-align:right">
+        </label>
+      </div>
+      <label>توضیحات (اختیاری)
+        <textarea name="note" rows="2" placeholder="یادداشت برای فروشنده…">{{ form.note }}</textarea>
+      </label>
+      <button class="btn-cart big block" type="submit">ثبت نهایی سفارش ✔</button>
+      <p class="hint">پس از ثبت، کارشناس ما برای هماهنگی ارسال با شما تماس می‌گیرد.</p>
+    </form>
+
+    <!-- خلاصه + پرداخت -->
+    <aside class="pay-box">
+      <h3>اقلام سفارش</h3>
+      {% for l in lines %}
+      <div class="pay-item">
+        <span>{{ l.product.name }} × {{ l.qty }}</span>
+        <b>{{ l.subtotal|commify }}</b>
+      </div>
+      {% endfor %}
+      <div class="sum-line total"><span>مبلغ قابل پرداخت</span><b>{{ total|commify }} تومان</b></div>
+
+      <div class="card2card">
+        <h4>💳 پرداخت کارت به کارت</h4>
+        <div class="c2c-row">
+          <span class="c2c-label">شماره کارت</span>
+          <b class="c2c-num" id="cardNum">{{ pay_card|slice:"0:4" }} {{ pay_card|slice:"4:8" }} {{ pay_card|slice:"8:12" }} {{ pay_card|slice:"12:16" }}</b>
+          <button type="button" class="copy-btn" onclick="copyText('{{ pay_card }}', this)">کپی</button>
+        </div>
+        <div class="c2c-row"><span>به نام</span><b>{{ pay_holder }}</b></div>
+        <div class="c2c-row"><span>شماره شبا</span><b dir="ltr">{{ pay_sheba }}</b></div>
+        <div class="c2c-row amount"><span>مبلغ</span><b>{{ total|commify }} تومان</b></div>
+        <p class="c2c-hint">پس از انتقال، کد پیگیری را در فرم کنار وارد کنید یا بعداً از طریق واتس‌اپ ارسال کنید.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+function copyText(text, btn) {
+  navigator.clipboard && navigator.clipboard.writeText(text);
+  var old = btn.textContent;
+  btn.textContent = 'شد ✓';
+  setTimeout(function () { btn.textContent = old; }, 1500);
+}
+</script>
+{% endblock %}
